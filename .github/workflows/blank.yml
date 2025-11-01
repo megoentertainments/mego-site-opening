@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MEGO — Opening Ribbon</title>
+<style>
+  /* Reset */
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  /* Fullscreen overlay */
+  #ribbonOverlay{
+    position:fixed;inset:0;
+    background:linear-gradient(180deg,#120212 0%, #2b0d2f 100%);
+    display:flex;align-items:center;justify-content:center;
+    z-index:99999;overflow:hidden;
+    transition:opacity .8s ease, visibility .8s;
+  }
+  #ribbonOverlay.hidden{opacity:0;visibility:hidden;pointer-events:none}
+
+  /* Center card */
+  .ribbon-card{
+    width:90%;max-width:1100px;height:360px;border-radius:12px;
+    background:transparent;display:flex;align-items:center;justify-content:center;
+    position:relative;padding:18px;
+  }
+
+  /* SVG container */
+  .ribbon-wrap{width:100%;height:100%;position:relative}
+
+  /* ribbon center bar */
+  .ribbon-bar{
+    position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+    height:120px;display:flex;align-items:center;justify-content:center;z-index:10;
+    pointer-events:none;
+  }
+
+  /* Styling the ribbon visually using gradients */
+  .ribbon{
+    width:100%;max-width:920px;height:60px;border-radius:6px;
+    background:linear-gradient(90deg,#d32f2f,#b21b1b 60%);
+    box-shadow:0 10px 30px rgba(0,0,0,0.45), inset 0 -6px 18px rgba(0,0,0,0.18);
+    transform-origin:center;
+  }
+
+  /* scissors */
+  .scissors{
+    position:absolute;left:calc(50% + 90px);top:50%;transform:translate(-50%,-50%) rotate(-25deg);
+    width:140px;height:140px;z-index:20;cursor:pointer;filter:drop-shadow(0 8px 18px rgba(0,0,0,0.35));
+  }
+
+  /* cut animation: the ribbon will split using pseudo elements (we animate scaleX) */
+  .ribbon-left, .ribbon-right{
+    position:absolute;top:50%;transform:translateY(-50%);height:60px;border-radius:6px;
+    width:46%;background:linear-gradient(90deg,#d32f2f,#b21b1b 60%);box-shadow:inherit;
+    transition:transform .9s cubic-bezier(.2,.9,.3,1), opacity .6s ease;
+  }
+  .ribbon-left{left:2%;}
+  .ribbon-right{right:2%;}
+
+  /* initial closed - both halves meet */
+  .ribbon-split .ribbon-left{transform:translate(0, -50%)}
+  .ribbon-split .ribbon-right{transform:translate(0, -50%)}
+
+  /* after cut: animate outward */
+  .ribbon-cut .ribbon-left{transform:translate(-140px, -50%);opacity:0}
+  .ribbon-cut .ribbon-right{transform:translate(140px, -50%);opacity:0}
+
+  /* small shine on ribbon */
+  .ribbon::after{
+    content:'';position:absolute;left:12%;top:10%;width:60%;height:30%;border-radius:6px;
+    background:linear-gradient(90deg,rgba(255,255,255,0.18), rgba(255,255,255,0.02));
+    mix-blend-mode:overlay;pointer-events:none;
+  }
+
+  /* Title over ribbon */
+  .ribbon-title{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:15;
+    color:#fff;font-weight:800;letter-spacing:1px;text-transform:none;
+    font-family: "Poppins", "Noto Sans Devanagari", sans-serif;
+    font-size:28px;text-align:center;text-shadow:0 6px 18px rgba(0,0,0,0.45)
+  }
+
+  /* small subtitle */
+  .ribbon-sub{
+    display:block;font-size:13px;font-weight:600;margin-top:6px;color:rgba(255,255,255,0.9)
+  }
+
+  /* skip button */
+  .skip-btn{
+    position:absolute;right:18px;top:18px;background:rgba(255,255,255,0.08);color:#fff;padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);
+    cursor:pointer;font-weight:700;backdrop-filter:blur(4px)
+  }
+
+  /* final fade away */
+  .reveal-logo{opacity:0;transform:translateY(6px);transition:opacity .6s ease, transform .6s ease}
+  .reveal-logo.show{opacity:1;transform:translateY(0)}
+
+  /* tiny responsive tweaks */
+  @media(max-width:640px){
+    .scissors{width:110px;height:110px;left:calc(50% + 68px)}
+    .ribbon-title{font-size:20px}
+    .ribbon-card{height:260px}
+  }
+</style>
+</head>
+<body>
+
+<!-- Overlay -->
+<div id="ribbonOverlay" aria-hidden="false" role="dialog">
+  <div class="ribbon-card" role="document" aria-label="Opening ribbon">
+    <button class="skip-btn" id="skipBtn">Skip ✂</button>
+
+    <div class="ribbon-wrap" id="ribbonWrap" aria-hidden="false">
+      <div class="ribbon-bar">
+        <div class="ribbon-left"></div>
+        <div class="ribbon" aria-hidden="true"></div>
+        <div class="ribbon-right"></div>
+      </div>
+
+      <div class="ribbon-title">
+        मेगो एंटरटेनमेंट अँड इव्हेंट्स<br>
+        <span class="ribbon-sub">Empowering Amateur Artists, One Stage at a Time</span>
+      </div>
+
+      <!-- Scissors SVG: simple stylized scissors -->
+      <svg class="scissors" id="scissors" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="20" cy="18" r="7" fill="rgba(255,255,255,0.06)"/>
+          <circle cx="20" cy="46" r="7" fill="rgba(255,255,255,0.06)"/>
+          <path d="M30 26 L58 8" />
+          <path d="M30 26 L58 56" />
+          <path d="M28 38 L36 26" stroke="#fff"/>
+        </g>
+      </svg>
+
+    </div>
+  </div>
+</div>
+
+<!-- Example page content (below overlay). Replace with your site container or embed iframe target -->
+<div id="pageContent" style="padding:28px;">
+  <!-- This area will be revealed after ribbon -->
+  <h1 style="font-family:Poppins, sans-serif">Welcome to Mego Entertainment & Events</h1>
+  <p>Site content goes here. This is an example placeholder — when you embed on your actual site, the overlay will sit above your real page and then disappear.</p>
+</div>
+
+<script>
+(function(){
+  const overlay = document.getElementById('ribbonOverlay');
+  const scissors = document.getElementById('scissors');
+  const ribbonWrap = document.getElementById('ribbonWrap');
+  const skipBtn = document.getElementById('skipBtn');
+
+  // Check localStorage if already shown
+  const KEY = 'mego_ribbon_shown_v1';
+  if(localStorage.getItem(KEY) === '1'){
+    // hide immediately
+    overlay.classList.add('hidden');
+    return;
+  }
+
+  // Play cut animation when user clicks scissors (or skip)
+  function doCut(){
+    if(overlay.classList.contains('ribbon-cut')) return;
+    overlay.classList.add('ribbon-cut');
+
+    // simple visual: move scissors a bit and rotate for snip
+    scissors.style.transition = 'transform .5s ease';
+    scissors.style.transform = 'translate(-10px, -4px) rotate(-18deg)';
+
+    // after short delay animate ribbon halves away and hide overlay
+    setTimeout(()=>{
+      // add class to animate halves outward (CSS handles)
+      overlay.classList.add('ribbon-cut');
+      // show small logo reveal (optional)
+      document.querySelector('.ribbon-title').classList.add('reveal-logo','show');
+
+      setTimeout(()=>{ 
+        // fade overlay
+        overlay.classList.add('hidden');
+        // mark as shown once fully done
+        try{ localStorage.setItem(KEY,'1'); }catch(e){}
+      }, 900);
+    }, 420);
+  }
+
+  // click scissors
+  scissors.addEventListener('click', doCut);
+  // skip button: just hide and mark as shown
+  skipBtn.addEventListener('click', function(){
+    overlay.classList.add('hidden');
+    try{ localStorage.setItem(KEY,'1'); }catch(e){}
+  });
+
+  // optional: auto-cut after a timeout (like 2.5s) for auto-play
+  setTimeout(()=>{ if(!overlay.classList.contains('ribbon-cut')) doCut(); }, 2400);
+
+  // accessibility: allow Enter key on scissors
+  scissors.setAttribute('tabindex','0');
+  scissors.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' ') doCut();
+  });
+})();
+</script>
+
+</body>
+</html>
